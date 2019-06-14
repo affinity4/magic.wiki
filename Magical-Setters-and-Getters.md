@@ -292,7 +292,7 @@ $Highlander->onKill[] = function(\Highlander $Opponent) use ($Highlander)
 {
     $Highlander->lifeforce += $Opponent->lifeforce; // Take you're opponents lifeforce;
 
-    --$Highlander->numberOfHighlanders; // This will echo "There can be only one!!!"
+    --$Highlander->numberOfHighlanders;
 
     if ($Highlander->numberOfHighlanders > 1) {
         $Highlander->shout("There can be only one!!!\n");
