@@ -13,26 +13,35 @@ use Affinity4\Magic\Magic;
 
 class User
 {
-// User Model
+    // User model
 }
 
 class UserAccount
 {
     use Magic;
 
+    private $User;
+
     public $reputation = 0;
 
-    public $current_level = 0;
+    public $level = 0;
 
     public $onReputationChange = [];
 
     public $onLevelUp = [];
 
-    public function setReputation(int $repuation)
+    public function __construct(\User $User)
     {
-        $this->reputation = $reputation;
+        $this->User = $User;
+    }
 
-        $this->onReputationChange($reputation);
+    public function setReputation(int $reputation)
+    {
+        $current_reputation = $this->reputation;
+        // We want acces to the user model also in our event listeners
+        $this->onReputationChange($current_reputation, $reputation, $this->User);
+
+        $this->reputation = $reputation;
     }
 
     public function getReputation(): int
@@ -40,28 +49,111 @@ class UserAccount
         return $this->reputation;
     }
 
-    public function setCurrentLevel($current_level)
+    public function setLevel(int $level)
     {
-        if ($this->current_level <= ($current_level - 10)) { // every +10 points is a level up
-            $this->onLevelUp($current_level);
+        $current_level = $this->level;
+
+        if ($current_level < $level) {
+            $this->onLevelUp($level, $this->User);
         }
-        
-        $this->current_level = $current_level;
+
+        $this->level = $level;
     }
 
-    public function getCurrentLevel(): int
+    public function getLevel(): int
     {
-        return $this->current_level;
+        return $this->level;
     }
 }
 
 $User = new User;
 $UserAccount = new UserAccount($User);
 
-$UserAccount->onReputationChange[] = function() {
-    //
+$UserAccount->onReputationChange[] = function(int $current_reputation, int $new_reputation, \User $User) use ($UserAccount)
+{
+    // Chweck this was a reputation increase and by 10 points or more
+    if ($current_reputation < $new_reputation && $new_reputation >= 10) {
+        echo "Reputation increased to $new_reputation\n";
+
+        // Make sure to use the same instance of $UserAccount
+        $UserAccount->setLevel(1); // Level up to Level 1
+    }
 };
+
+$UserAccount->onLevelUp[] = function(int $new_level) {
+    echo "You have leveled up! You're now on Level $new_level!\n";
+};
+
+$UserAccount->setReputation(10);
+// echos...
+// Reputation increased to 10
+// You have leveled up! You're now on Level 1!
 ```
+
+__NOTE__: You can set it to 9 to verify the level up event doesn't happen if you want.
+
+This is all well and good while things are used as expected, however, because the reputation property and the level property are left as public, the following can be done:
+
+```php
+// ....
+
+// $UserAccount->setReputation(10);
+
+$UserAccount->reputation = 10;
+
+```
+
+Nothing happens. You could even directly set the level property and nothing would happen. The system is unaware these properties changed.
+
+Magic can fix this just by changing the properties to protected or private and adding 2 comments!
+
+```php
+/**
+ * @property int $reputation
+ * @property int $level
+ */
+class UserAccount
+{
+    use Magic;
+
+    private $User;
+
+    private $reputation = 0; // Change to private
+
+    private $level = 0; // Change to private
+
+   // ...the rest is uncahnged!
+
+```
+
+now this...
+
+```php
+$UserAccount->reputation = 10;
+```
+
+...will fire our setter events correctly.
+
+```php
+Reputation increased to 10
+You have leveled up! You're now on Level 1!
+```
+
+You can still use you're setters and getters as normal of course! But if you forget to, Magic will happen and keep your system working as expected.
+
+## Highlander game example
+
+To show how all this can save you tons of conditional if/else/elseif code that becomes a nightmare to maintain, check out this game (or the start of one at least), based on 1991 movie The Highlander. You know, "There can be only one" and all that.
+
+__Specs:__
+1. There will be a `Highlander` class that all players are an instance of
+2. Each player start with a "lifeforce" (not health related) of 10
+3. When a player kills another player they absorb/gain that opponents lifeforce, whatever it may be at the time
+4. If there are still other players to defeat the player will shout "There can be only one!"
+
+That's basically the plot of the movie :)
+
+
 
 ```php
 require_once __DIR__ . '/vendor/autoload.php';
