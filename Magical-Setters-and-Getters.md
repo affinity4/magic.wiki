@@ -143,7 +143,7 @@ You can still use you're setters and getters as normal of course! But if you for
 
 ## Highlander game example
 
-To show how all this can save you tons of conditional if/else/elseif code that becomes a nightmare to maintain, check out this game (or the start of one at least), based on 1991 movie The Highlander. You know, "There can be only one" and all that.
+To show how all this can save you tons of conditional if/else/elseif code that becomes a nightmare to maintain, check out this game (or the start of one at least), based on 1986 movie The Highlander. You know, "There can be only one" and all that.
 
 __Specs:__
 1. There will be a `Highlander` class that all players are an instance of
@@ -153,7 +153,18 @@ __Specs:__
 
 That's basically the plot of the movie :)
 
+__The Challenge__
 
+Acheive all of the above:
+1. In less than 80 lines of code
+2. Using only 1 if statement
+3. Each method in the class can only have one line of code
+
+__Solution__
+
+First we create a class called Highlander that uses `Affinity4\Magic\Magic` with 2 private properties `$numberOfHighlanders` and `$lifeforce`. These will have setter/getter methods `set/getNumberOfHighlanders` and `set/getLifeforce`. We'll add `@property` docblock attributes for `$numberOfHighlanders` and `$lifeforce` to enable the magic. We'll also have a `shout` method that just echoes a phrase
+
+__NOTE__: Currently magic properties must be camel cased to work, however in version 1.0.0 snake case will also work
 
 ```php
 require_once __DIR__ . '/vendor/autoload.php';
@@ -171,7 +182,59 @@ class Highlander
     /**
      * @var int
      */
-    private $numberOfHighlanders = 10;
+    private $numberOfHighlanders = 3;
+
+    /**
+     * @var int
+     */
+    private $lifeforce = 10;
+
+    public function setNumberOfHighlanders(int $number_of_highlanders)
+    {
+        $this->numberOfHighlanders = $number_of_highlanders;
+    }
+
+    public function getNumberOfHighlanders(): int
+    {
+        return $this->numberOfHighlanders;
+    }
+
+    public function setLifeforce(int $lifeforce)
+    {
+        $this->lifeforce = $lifeforce;
+    }
+
+    public function getLifeforce()
+    {
+        return $this->lifeforce;
+    }
+
+    public function shout(string $phrase)
+    {
+        echo $phrase;
+    }
+}
+```
+
+Next we create the `kills` method, which takes in the instance of the player you killed (so you can take their lifeforce etc). It fires the `onKill` event with the defeated player passed in:
+
+```php
+require_once __DIR__ . '/vendor/autoload.php';
+
+use Affinity4\Magic\Magic;
+
+/**
+ * @property int $numberOfHighlanders
+ * @property int $lifeforce
+ */
+class Highlander
+{
+    use Magic;
+
+    /**
+     * @var int
+     */
+    private $numberOfHighlanders = 3;
 
     /**
      * @var int
@@ -185,28 +248,14 @@ class Highlander
      */
     public $onKill = [];
 
-    public function say(string $say)
-    {
-        echo $say;
-    }
-
     public function setNumberOfHighlanders(int $number_of_highlanders)
     {
-        if ($number_of_highlanders > 1) {
-            $this->say("There can be only 1!!!\n");
-        }
-
         $this->numberOfHighlanders = $number_of_highlanders;
     }
 
     public function getNumberOfHighlanders(): int
     {
         return $this->numberOfHighlanders;
-    }
-
-    public function kills(\Highlander $Opponent)
-    {
-        $this->onKill($Opponent);
     }
 
     public function setLifeforce(int $lifeforce)
@@ -218,8 +267,22 @@ class Highlander
     {
         return $this->lifeforce;
     }
-}
 
+    public function shout(string $phrase)
+    {
+        echo $phrase;
+    }
+
+    public function kills(\Highlander $Opponent)
+    {
+        $this->onKill($Opponent);
+    }
+}
+```
+
+That's all we need to get each piece of functionality we wanted
+
+```php
 $Highlander = new Highlander;
 $Opponent = new Highlander;
 
@@ -227,10 +290,18 @@ $Highlander->onKill[] = function(\Highlander $Opponent) use ($Highlander)
 {
     $Highlander->lifeforce += $Opponent->lifeforce; // Take you're opponents lifeforce;
 
-    --$Highlander->numberOfHighlanders; // This will echo "There can be only one"
+    --$Highlander->numberOfHighlanders; // This will echo "There can be only one!!!"
+
+    if ($Highlander->numberOfHighlanders > 1) {
+        $Highlander->shout("There can be only one!!!\n");
+    }
 };
 
-$Highlander->kills($Opponent);
+$Highlander->kills($Opponent); // Echoes "There can be only one!!!"
 
 echo "Lifeforce: {$Highlander->lifeforce}"; // Lifeforce: 20
 ```
+
+Not only is this less than 80 lines, but there's only one if statement! And no method in the Highlander class has more than 1 line of code!
+
+If that's not magic I don't what is!
