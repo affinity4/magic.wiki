@@ -4,12 +4,19 @@ Consider this academic example of a user account on a platform like StackOverflo
 
 The mistake here is that the `$reputation` property has been set to public, allowing the events to be bypassed by mistake.
 
+let's take a look at an example of this system being used correctly:
+
 ```php
 require_once __DIR__ . '/vendor/autoload.php';
 
 use Affinity4\Magic\Magic;
 
-class BankAccount
+class User
+{
+// User Model
+}
+
+class UserAccount
 {
     use Magic;
 
@@ -17,18 +24,43 @@ class BankAccount
 
     public $current_level = 0;
 
+    public $onReputationChange = [];
+
     public $onLevelUp = [];
 
-    public function setReputation($repuation)
+    public function setReputation(int $repuation)
     {
         $this->reputation = $reputation;
+
+        $this->onReputationChange($reputation);
     }
 
     public function getReputation(): int
     {
         return $this->reputation;
     }
+
+    public function setCurrentLevel($current_level)
+    {
+        if ($this->current_level <= ($current_level - 10)) { // every +10 points is a level up
+            $this->onLevelUp($current_level);
+        }
+        
+        $this->current_level = $current_level;
+    }
+
+    public function getCurrentLevel(): int
+    {
+        return $this->current_level;
+    }
 }
+
+$User = new User;
+$UserAccount = new UserAccount($User);
+
+$UserAccount->onReputationChange[] = function() {
+    //
+};
 ```
 
 ```php
