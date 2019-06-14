@@ -146,25 +146,16 @@ You can still use you're setters and getters as normal of course! But if you for
 To show how all this can save you tons of conditional if/else/elseif code that becomes a nightmare to maintain, check out this game (or the start of one at least), based on 1986 movie The Highlander. You know, "There can be only one" and all that.
 
 __Requirements:__
+
 1. There must be a `Highlander` class that all players are an instance of
-2. Each player starts the game with a "lifeforce" (not health related) of 10
-3. When a player kills another player they absorb/gain that opponents lifeforce, whatever it may be at the time
-4. If there are still other players to defeat the player will shout "There can be only one!"
+1. Each player starts the game with a "lifeforce" (not health related) of 10
+1. When a player kills another player they absorb/gain that opponents lifeforce, whatever it may be at the time
+1. We will be aware of how many highlanders are left only when we've killed another player
+1. If there are still other players to defeat the player will shout "There can be only one!"
 
 That's basically the plot of the movie :)
 
-__Challenge__
-
-The above is too easy, right? Let's make it a challenge.
-
-Achieve all of the above:
-1. In less than 80 lines of code, including executing the gameplay
-2. Using only 1 if statement
-3. Each method in the class can only have one line of code
-
-__Solution__
-
-First we create a class called Highlander that uses `Affinity4\Magic\Magic` with 2 private properties `$numberOfHighlanders` and `$lifeforce`. These will have setter/getter methods `set/getNumberOfHighlanders` and `set/getLifeforce`. We'll add `@property` docblock attributes for `$numberOfHighlanders` and `$lifeforce` to enable the magic. We'll also have a `shout` method that just echoes a phrase
+So, first we create a class called Highlander that uses `Affinity4\Magic\Magic` with 2 private properties `$numberOfHighlanders` and `$lifeforce`. These will have setter/getter methods `set/getNumberOfHighlanders` and `set/getLifeforce`. We'll add `@property` docblock attributes for `$numberOfHighlanders` and `$lifeforce` to enable the magic. We'll also have a `shout` method that just echoes a phrase
 
 __NOTE__: Currently magic properties must be camel cased to work, however in version 1.0.0 snake case will also work
 
@@ -226,33 +217,32 @@ require_once __DIR__ . '/vendor/autoload.php';
 use Affinity4\Magic\Magic;
 
 /**
- * @property int $numberOfHighlanders
  * @property int $lifeforce
+ * @property int $numberOfHighlanders
  */
 class Highlander
 {
     use Magic;
 
-    /**
-     * @var int
-     */
-    private $numberOfHighlanders = 3;
-
-    /**
-     * @var int
-     */
     private $lifeforce = 10;
 
-    /**
-     * OnKill Event
-     * 
-     * @var array
-     */
+    private $numberOfHighlanders = 4;
+
     public $onKill = [];
 
-    public function setNumberOfHighlanders(int $number_of_highlanders)
+    public function setLifeforce(int $lifeforce)
     {
-        $this->numberOfHighlanders = $number_of_highlanders;
+        $this->lifeforce = $lifeforce;
+    }
+
+    public function getLifeforce(): int
+    {
+        return $this->lifeforce;
+    }
+
+    public function setNumberOfHighlanders(int $numberOfHighlanders)
+    {
+        $this->numberOfHighlanders = $numberOfHighlanders;
     }
 
     public function getNumberOfHighlanders(): int
@@ -260,50 +250,47 @@ class Highlander
         return $this->numberOfHighlanders;
     }
 
-    public function setLifeforce(int $lifeforce)
-    {
-        $this->lifeforce = $lifeforce;
-    }
-
-    public function getLifeforce()
-    {
-        return $this->lifeforce;
-    }
-
     public function shout(string $phrase)
     {
         echo $phrase;
     }
 
-    public function kills(\Highlander $Opponent)
+    public function kill(\Highlander $Opponent)
     {
         $this->onKill($Opponent);
     }
 }
-```
 
-That's all we need to get each piece of functionality we wanted
-
-```php
 $Highlander = new Highlander;
 $Opponent = new Highlander;
 
-$Highlander->onKill[] = function(\Highlander $Opponent) use ($Highlander)
-{
-    $Highlander->lifeforce += $Opponent->lifeforce; // Take you're opponents lifeforce;
+// He killed someone along the way here. But so far only 
+// he's aware there are only 3 Highlanders left, our player still thinks there are 4
+--$Opponent->numberOfHighlanders; 
 
-    --$Highlander->numberOfHighlanders;
+$Highlander->onKill[] = function($Opponent) use ($Highlander) {
+    $Highlander->lifeforce += $Opponent->getLifeforce();
+
+    if ($Opponent->numberOfHighlanders < $Highlander->numberOfHighlanders) {
+        $Highlander->numberOfHighlanders = ($Opponent->numberOfHighlanders - 1);
+    }
+
+    echo "There are {$Highlander->numberOfHighlanders} highlanders left\n";
+    echo "You now have {$Highlander->lifeforce}!";
 
     if ($Highlander->numberOfHighlanders > 1) {
         $Highlander->shout("There can be only one!!!\n");
     }
 };
 
-$Highlander->kills($Opponent); // Echoes "There can be only one!!!"
+$Highlander->kill($Opponent);
 
-echo "Lifeforce: {$Highlander->lifeforce}"; // Lifeforce: 20
+// echoes...
+// There are only 2 Highlanders left
+// You now have 20 lifeforce!
+// There can be only one!!!
 ```
 
-Not only is this less than 80 lines, but there's only one if statement! And no method in the Highlander class has more than 1 line of code!
+Not only is this less than 75 lines, but no method in the Highlander class has more than 1 line of code! And it will never need to. From now on if we decide we need more to happen when someone gets killed or makes a kill we just add more event handlers! 
 
 If that's not magic I don't what is!
