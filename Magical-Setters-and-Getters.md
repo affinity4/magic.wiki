@@ -145,18 +145,20 @@ You can still use you're setters and getters as normal of course! But if you for
 
 To show how all this can save you tons of conditional if/else/elseif code that becomes a nightmare to maintain, check out this game (or the start of one at least), based on 1986 movie The Highlander. You know, "There can be only one" and all that.
 
-__Specs:__
-1. There will be a `Highlander` class that all players are an instance of
-2. Each player start with a "lifeforce" (not health related) of 10
+__Requirements:__
+1. There must be a `Highlander` class that all players are an instance of
+2. Each player starts the game with a "lifeforce" (not health related) of 10
 3. When a player kills another player they absorb/gain that opponents lifeforce, whatever it may be at the time
 4. If there are still other players to defeat the player will shout "There can be only one!"
 
 That's basically the plot of the movie :)
 
-__The Challenge__
+__Challenge__
 
-Acheive all of the above:
-1. In less than 80 lines of code
+The above is too easy, right? Let's make it a challenge.
+
+Achieve all of the above:
+1. In less than 80 lines of code, including executing the gameplay
 2. Using only 1 if statement
 3. Each method in the class can only have one line of code
 
