@@ -155,9 +155,7 @@ __Requirements:__
 
 That's basically the plot of the movie :)
 
-So, first we create a class called Highlander that uses `Affinity4\Magic\Magic` with 2 private properties `$numberOfHighlanders` and `$lifeforce`. These will have setter/getter methods `set/getNumberOfHighlanders` and `set/getLifeforce`. We'll add `@property` docblock attributes for `$numberOfHighlanders` and `$lifeforce` to enable the magic. We'll also have a `shout` method that just echoes a phrase
-
-__NOTE__: Currently magic properties must be camel cased to work, however in version 1.0.0 snake case will also work
+So, first we create a class called Highlander that uses `Affinity4\Magic\Magic` with 2 private properties `$number_of_highlanders` and `$lifeforce`. These will have setter/getter methods `set/get_number_of_highlanders` and `set/getLifeforce`. We'll add `@property` docblock attributes for `$number_of_highlanders` and `$lifeforce` to enable the magic. We'll also have a `shout` method that just echoes a phrase
 
 ```php
 require_once __DIR__ . '/vendor/autoload.php';
@@ -165,7 +163,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 use Affinity4\Magic\Magic;
 
 /**
- * @property int $numberOfHighlanders
+ * @property int $number_of_highlanders
  * @property int $lifeforce
  */
 class Highlander
@@ -175,7 +173,7 @@ class Highlander
     /**
      * @var int
      */
-    private $numberOfHighlanders = 3;
+    private $number_of_highlanders= 3;
 
     /**
      * @var int
@@ -184,12 +182,12 @@ class Highlander
 
     public function setNumberOfHighlanders(int $number_of_highlanders)
     {
-        $this->numberOfHighlanders = $number_of_highlanders;
+        $this->number_of_highlanders= $number_of_highlanders;
     }
 
     public function getNumberOfHighlanders(): int
     {
-        return $this->numberOfHighlanders;
+        return $this->number_of_highlanders;
     }
 
     public function setLifeforce(int $lifeforce)
@@ -218,7 +216,7 @@ use Affinity4\Magic\Magic;
 
 /**
  * @property int $lifeforce
- * @property int $numberOfHighlanders
+ * @property int $number_of_highlanders
  */
 class Highlander
 {
@@ -226,7 +224,7 @@ class Highlander
 
     private $lifeforce = 10;
 
-    private $numberOfHighlanders = 4;
+    private $number_of_highlanders= 4;
 
     public $onKill = [];
 
@@ -240,14 +238,14 @@ class Highlander
         return $this->lifeforce;
     }
 
-    public function setNumberOfHighlanders(int $numberOfHighlanders)
+    public function setNumberOfHighlanders(int $number_of_highlanders)
     {
-        $this->numberOfHighlanders = $numberOfHighlanders;
+        $this->number_of_highlanders= $number_of_highlanders;
     }
 
     public function getNumberOfHighlanders(): int
     {
-        return $this->numberOfHighlanders;
+        return $this->number_of_highlanders;
     }
 
     public function shout(string $phrase)
@@ -266,19 +264,19 @@ $Opponent = new Highlander;
 
 // He killed someone along the way here. But so far only 
 // he's aware there are only 3 Highlanders left, our player still thinks there are 4
---$Opponent->numberOfHighlanders; 
+--$Opponent->number_of_highlanders; 
 
 $Highlander->onKill[] = function($Opponent) use ($Highlander) {
     $Highlander->lifeforce += $Opponent->getLifeforce();
 
-    if ($Opponent->numberOfHighlanders < $Highlander->numberOfHighlanders) {
-        $Highlander->numberOfHighlanders = ($Opponent->numberOfHighlanders - 1);
+    if ($Opponent->number_of_highlanders< $Highlander->number_of_highlanders) {
+        $Highlander->number_of_highlanders= ($Opponent->number_of_highlanders- 1);
     }
 
-    echo "There are {$Highlander->numberOfHighlanders} highlanders left\n";
-    echo "You now have {$Highlander->lifeforce}!";
+    echo "You lifeforce is {$Highlander->lifeforce}!\n";
+    echo "There are {$Highlander->number_of_highlanders} highlanders left\n";
 
-    if ($Highlander->numberOfHighlanders > 1) {
+    if ($Highlander->number_of_highlanders> 1) {
         $Highlander->shout("There can be only one!!!\n");
     }
 };
@@ -288,7 +286,7 @@ $Highlander->kill($Opponent);
 // echoes...
 // There are only 2 Highlanders left
 // You now have 20 lifeforce!
-// There can be only one!!!
+// There can be only one!!
 ```
 
 Not only is this less than 75 lines, but no method in the Highlander class has more than 1 line of code! And it will never need to. From now on if we decide we need more to happen when someone gets killed or makes a kill we just add more event handlers! 
