@@ -29,7 +29,7 @@ $Highlander->onKill[] = function($Opponent) use ($Highlander) {
 
 $Highlander->kill($Opponent);
 ```
-## Problem 1
+## Problem 1: Enforcing Types
 
 Let's start with the first line:
 
@@ -37,11 +37,11 @@ Let's start with the first line:
 $Highlander->onKill[] = function($Opponent) use ($Highlander) {
 ```
 
-The issue here is that we cannot enforce types. We can type hint in our `Highlander::kill()` method that fires the `onKill` method, but that assumes we're passing that value to the `kill` method. We may be passing it a generated value, that could be anything. 
+The issue here is that we cannot enforce types. We can type hint `$Opponent` in our `Highlander::kill()` method that fires the `onKill` method, but that assumes we're passing the same value through to the `kill` method. We may in fact be passing it a generated value, that could be anything.
 
-We also are unable to ensure `$Highlander` is actually an instance of `\Highlander`. We'll either get errors or worse, we could pass in another class with the same properties and methods that does completely unexpected things. This would mean no errors, but a serious bug happening.
+We're also unable to ensure `$Highlander` is actually an instance of `\Highlander`. If something else gets passed in we'll either get errors or worse, we could pass in another class with the same properties and methods that does completely unexpected things. This would mean no errors, but quite possibly hard to debug side-effects.
 
-## Problem 2
+## Problem 2: Single Responsibility
 
 With only a callback to add our code to, we lose the organisational benefits of OOP. It's quite easy to end up breaking SRP without even realizing, especially on projects with numerous developers.
 
@@ -62,3 +62,10 @@ if ($Highlander->number_of_highlanders> 1) {
 }
 ```
 
+The first 2 lines are only dealing with the `$lifeforce` property, and should be moved out of this function. However, splitting everything out into their own callback would quickly become messy and hard to maintain. Callbacks and closures would require reading the code to determine what they are doing. If these lines were instead refactored to a class we would know what each class is for and what each method should be doing from the names (which should be clear and descriptive). We would also have everything else classes provide which callbacks do not.
+
+## Problem 3: Organization
+
+How should we organize all of this? Should we simply create a separate file for each event in the application and dump everything in each file? We could, but I can imagine that becoming pretty horrible after a while.
+
+Instead, if we had autoloading and a sensible folder structure we could simply loop over autoloaded classes and add event listeners to events. This would mean creating a new class in the right folder would be all it would take to bind a handler to an event.
