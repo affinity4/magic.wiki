@@ -69,3 +69,93 @@ The first 2 lines are only dealing with the `$lifeforce` property, and should be
 How should we organize all of this? Should we simply create a separate file for each event in the application and dump everything in each file? We could, but I can imagine that becoming pretty horrible after a while.
 
 Instead, if we had autoloading and a sensible folder structure we could simply loop over autoloaded classes and add event listeners to events. This would mean creating a new class in the right folder would be all it would take to bind a handler to an event.
+
+## Solution
+
+Invokable classes can solve all of these problems, and give a few more perks that only OOP can provide. So let's refactor our existing code in to 2 separate event handler classes `LifeforceEventHandler` and `NumberOfHighlandersEventHandler`.
+
+### TakeOpponentsLifeforceEventHandler
+
+The only requirement of an invokable event handler class is the it has an `__invoke()` method with the same arguments as out callback. However, we can now do more "setup" using the constructor as well.
+
+Our event handler would now look something like:
+
+```php
+class TakeOpponentsLifeforceEventHandler
+{
+    private $Highlander;
+
+    public function __construct(\Highlander $Highlander)
+    {
+        $this->Highlander = $Highlander;
+    }
+
+    public function __invoke(\Highlander $Opponent)
+    {
+        $this->Highlander->lifeforce += $Opponent->getLifeforce();
+
+        echo "You're lifeforce is now {$this->Highlander->lifeforce}!\n";
+    }
+}
+```
+
+We can now now enforce our `$Highlander` and `$Opponent` arguments are `\Highlander` instances. Really we should be using an interface here but that's up to you. 
+
+It's also quite clear that this classes purpose is to deal with anything to do with taking your opponents lifeforce.
+
+We could even use the Magic trait here and fire an event for other classes to subscribe to. Let's say we need to add a `SpecialAbility` feature that gives a player a random special ability after they hit 50 lifeforce points. We could simply add an event `onFiftyLifeforce` in out `__invoke()` method. Now our special ability class could subscribe to this event to do what it needs to do.
+
+## NumberOfHighlandersEventHandler
+
+It should be pretty obvious how to implement the `NumberOfHighlandersEventHandler` but for completeness sake let's see it
+
+```php
+class NumberOfHighlandersEventHandler
+{
+    private $Highlander;
+
+    public function __construct(\Highlander $Highlander)
+    {
+        $this->Highlander = $Highlander;
+    }
+
+    private function decrementNumberOfHighlanders(\Highlander $Opponent)
+    {
+        if ($Opponent->number_Of_highlanders < $this->Highlander->number_Of_highlanders) {
+            $this->Highlander->number_Of_highlanders = (--$Opponent->number_Of_highlanders);
+        }
+    }
+
+    public function __invoke(\Highlander $Opponent)
+    {
+        $this->decrementNumberOfHighlanders($Opponent);
+
+        echo "There are {$this->Highlander->number_Of_highlanders} highlanders left\n";
+    
+        if ($this->Highlander->number_Of_highlanders > 1) {
+            $this->Highlander->shout("There can be only one!!!\n");
+        }
+    }
+}
+```
+
+## Calling the Event Handlers
+
+To attached our event handlers we simply replace the callbacks with the initialized EventHandler class, like so:
+
+```php
+$Highlander = new Highlander;
+$Opponent = new Highlander;
+
+// He killed someone along the way here. But so far only 
+// he's aware there are only 3 Highlanders left, our player still thinks there are 4
+--$Opponent->numberOfHighlanders;
+
+$Highlander->onKill[] = new HandleLifeforce($Highlander);
+
+$Highlander->onKill[] = new HandleNumberOfHighlanders($Highlander);
+
+$Highlander->kill($Opponent);
+```
+
+Internally, the invoke methods will be used and passed in our the `$Opponent` instance from the `kill()` method
