@@ -105,12 +105,12 @@ It's also quite clear that this classes purpose is to deal with anything to do w
 
 We could even use the Magic trait here and fire an event for other classes to subscribe to. Let's say we need to add a `SpecialAbility` feature that gives a player a random special ability after they hit 50 lifeforce points. We could simply add an event `onFiftyLifeforce` in out `__invoke()` method. Now our special ability class could subscribe to this event to do what it needs to do.
 
-## NumberOfHighlandersEventHandler
+## UpdateNumberOfHighlandersEventHandler
 
-It should be pretty obvious how to implement the `NumberOfHighlandersEventHandler` but for completeness sake let's see it
+It should be pretty obvious how to implement the `UpdateNumberOfHighlandersEventHandler` but for completeness sake let's see it
 
 ```php
-class NumberOfHighlandersEventHandler
+class UpdateNumberOfHighlandersEventHandler
 {
     private $Highlander;
 
@@ -149,11 +149,11 @@ $Opponent = new Highlander;
 
 // He killed someone along the way here. But so far only 
 // he's aware there are only 3 Highlanders left, our player still thinks there are 4
---$Opponent->numberOfHighlanders;
+--$Opponent->number_of_highlanders;
 
-$Highlander->onKill[] = new HandleLifeforce($Highlander);
+$Highlander->onKill[] = new TakeOpponentsLifeforceEventHandler($Highlander);
 
-$Highlander->onKill[] = new HandleNumberOfHighlanders($Highlander);
+$Highlander->onKill[] = new UpdateNumberOfHighlandersEventHandler($Highlander);
 
 $Highlander->kill($Opponent);
 ```
