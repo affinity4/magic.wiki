@@ -292,3 +292,5 @@ $Highlander->kill($Opponent);
 Not only is this less than 75 lines, but no method in the Highlander class has more than 1 line of code! And it will never need to. From now on if we decide we need more to happen when someone gets killed or makes a kill we just add more event handlers! 
 
 If that's not magic I don't what is!
+
+[Next](./04-Invokable-Classes-as-Event-Handlers)
