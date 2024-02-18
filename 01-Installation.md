@@ -1,5 +1,7 @@
+[Prev](./00-Home) | [Next](./02-Events)
+
 ```bash
 composer require affinity4/magic
 ```
 
-[Next](./02-Events)
+[Prev](./00-Home) | [Next](./02-Events)
