@@ -1,4 +1,4 @@
-[Prev](./02-Events) | [Next](./04-Classes)
+[Prev](./02-Events) | [Next](./04-Invokable-Classes-as-Event-Handlers)
 
 Another enhancement the Magic trait gives you is the ability to ensure setter and getter methods are called every time you set or get a value directly from a property outside of it's defining class, whether you use the setter/getter methods or not.
 
@@ -295,4 +295,4 @@ Not only is this less than 75 lines, but no method in the Highlander class has m
 
 If that's not magic I don't what is!
 
-[Next](./04-Invokable-Classes-as-Event-Handlers)
+[Prev](./02-Events) | [Next](./04-Invokable-Classes-as-Event-Handlers)
