@@ -212,3 +212,5 @@ $Container[User::class]->save(1);
 However, sometimes it's very powerful to have events unique to each instance. For games with multiple instances of a "Player" class, you don't want every player getting points for a kill do you?
 
 You'll see an example of this in the "Magic Setters and Getters" section
+
+[Next](./03-Magic-Properties)
