@@ -1,3 +1,5 @@
+[Prev](./03-Magic-Properties)
+
 While callbacks as event handlers are convenient and quick to write, they have limitations and can often encourage bad design choices.
 
 For example, our Highlander game example in the [Magic Properties](./Magic-Properties) page, which used callbacks as event handler only had about 11 lines of code. However, it already has serious problems that will only get worse as more lines are added or more callbacks are added.
@@ -159,3 +161,5 @@ $Highlander->kill($Opponent);
 ```
 
 Internally, the invoke methods will be used and passed in our the `$Opponent` instance from the `kill()` method
+
+[Prev](./03-Magic-Properties)
