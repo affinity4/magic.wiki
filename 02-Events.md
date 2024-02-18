@@ -1,3 +1,5 @@
+[Prev](./01-Installation) | [Next](./03-Magic-Properties)
+
 Simply include Magic in any class to instantly have event listeners!
 
 Once you've included Magic as a trait you can then add any public "camelCased" property starting with "on". You now have an event listener! That's all it takes!
@@ -213,4 +215,4 @@ However, sometimes it's very powerful to have events unique to each instance. Fo
 
 You'll see an example of this in the "Magic Setters and Getters" section
 
-[Next](./03-Magic-Properties)
+[Prev](./01-Installation) | [Next](./03-Magic-Properties)
